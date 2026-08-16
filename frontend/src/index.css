@@ -1,9 +1,111 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
 
-body {
-  margin: 0;
-  font-family: 'Inter', system-ui, -apple-system, sans-serif;
-  background-color: #f3f4f6;
+@theme {
+  --color-navy-900: #0a1628;
+  --color-navy-800: #0f1b3d;
+  --color-navy-700: #1a2a5c;
+  --color-navy-600: #243b7a;
+  --color-navy-500: #2e4a99;
+  --color-teal-500: #00838f;
+  --color-teal-600: #006978;
+  --color-teal-50: #e0f7fa;
+}
+
+@layer base {
+  body {
+    background-color: #f9fafb;
+    color: #111827;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+@layer components {
+  .card {
+    background-color: white;
+    border-radius: 0.75rem;
+    border: 1px solid #f3f4f6;
+    box-shadow: 0 2px 12px rgba(10, 22, 40, 0.08);
+  }
+  
+  .btn-primary {
+    background-color: #00838f;
+    color: white;
+    font-weight: 600;
+    padding: 0.625rem 1.25rem;
+    border-radius: 0.5rem;
+    cursor: pointer;
+    transition: background-color 200ms;
+  }
+  .btn-primary:hover {
+    background-color: #006978;
+  }
+  
+  .btn-secondary {
+    border: 2px solid #0f1b3d;
+    color: #0f1b3d;
+    background-color: transparent;
+    font-weight: 600;
+    padding: 0.625rem 1.25rem;
+    border-radius: 0.5rem;
+    cursor: pointer;
+    transition: all 200ms;
+  }
+  .btn-secondary:hover {
+    background-color: #0f1b3d;
+    color: white;
+  }
+  
+  .input-field {
+    width: 100%;
+    padding: 0.625rem 1rem;
+    border-radius: 0.5rem;
+    border: 1px solid #d1d5db;
+    outline: none;
+    transition: all 200ms;
+  }
+  .input-field:focus {
+    border-color: #00838f;
+    box-shadow: 0 0 0 3px rgba(0, 131, 143, 0.2);
+  }
+  
+  .badge-green {
+    display: inline-flex;
+    padding: 0.25rem 0.625rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    background-color: #dcfce7;
+    color: #15803d;
+  }
+  
+  .badge-yellow {
+    display: inline-flex;
+    padding: 0.25rem 0.625rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    background-color: #fef9c3;
+    color: #a16207;
+  }
+  
+  .badge-red {
+    display: inline-flex;
+    padding: 0.25rem 0.625rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    background-color: #fee2e2;
+    color: #b91c1c;
+  }
+  
+  .badge-blue {
+    display: inline-flex;
+    padding: 0.25rem 0.625rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    background-color: #dbeafe;
+    color: #1d4ed8;
+  }
 }

@@ -1,109 +1,61 @@
-import { useState, useEffect } from 'react';
-import { api } from '../api/client';
-import { BookOpen, CheckCircle, XCircle, Clock, AlertCircle } from 'lucide-react';
+import Layout from '../components/Layout';
+import { CalendarCheck, BookOpen, TrendingUp, Clock } from 'lucide-react';
 
-export function StudentDashboard() {
-  const [records, setRecords] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [stats, setStats] = useState({ present: 0, absent: 0, late: 0, total: 0 });
-
-  useEffect(() => {
-    fetchRecords();
-  }, []);
-
-  const fetchRecords = async () => {
-    try {
-      const res = await api.get('/attendance/my-records');
-      setRecords(res.data);
-      const data = res.data;
-      setStats({
-        present: data.filter((r: any) => r.status === 'Present').length,
-        absent: data.filter((r: any) => r.status === 'Absent').length,
-        late: data.filter((r: any) => r.status === 'Late').length,
-        total: data.length,
-      });
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const getStatusIcon = (status: string) => {
-    switch (status) {
-      case 'Present': return <CheckCircle className="h-5 w-5 text-green-600" />;
-      case 'Absent': return <XCircle className="h-5 w-5 text-red-600" />;
-      case 'Late': return <Clock className="h-5 w-5 text-yellow-600" />;
-      default: return <AlertCircle className="h-5 w-5 text-gray-600" />;
-    }
-  };
+const StudentDashboard = () => {
+  const stats = [
+    { label: 'Attendance %', value: '94%', icon: TrendingUp, color: 'bg-green-500' },
+    { label: 'Courses', value: '5', icon: BookOpen, color: 'bg-navy-700' },
+    { label: 'Present Days', value: '42', icon: CalendarCheck, color: 'bg-teal-500' },
+    { label: 'Absent Days', value: '3', icon: Clock, color: 'bg-red-500' },
+  ];
 
   return (
-    <div>
-      <h1 className="text-2xl font-bold text-gray-900 mb-6">My Attendance</h1>
-
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
-        <div className="bg-white p-4 rounded-lg shadow-sm border">
-          <p className="text-sm text-gray-600">Total Sessions</p>
-          <p className="text-2xl font-bold text-gray-900">{stats.total}</p>
-        </div>
-        <div className="bg-white p-4 rounded-lg shadow-sm border">
-          <p className="text-sm text-green-600">Present</p>
-          <p className="text-2xl font-bold text-green-700">{stats.present}</p>
-        </div>
-        <div className="bg-white p-4 rounded-lg shadow-sm border">
-          <p className="text-sm text-red-600">Absent</p>
-          <p className="text-2xl font-bold text-red-700">{stats.absent}</p>
-        </div>
-        <div className="bg-white p-4 rounded-lg shadow-sm border">
-          <p className="text-sm text-yellow-600">Late</p>
-          <p className="text-2xl font-bold text-yellow-700">{stats.late}</p>
-        </div>
+    <Layout title="Student Dashboard">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
+        {stats.map((stat) => {
+          const Icon = stat.icon;
+          return (
+            <div key={stat.label} className="card p-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm text-gray-500 font-medium mb-1">{stat.label}</p>
+                  <p className="text-3xl font-bold text-navy-900">{stat.value}</p>
+                </div>
+                <div className={`${stat.color} p-3 rounded-xl`}>
+                  <Icon className="w-6 h-6 text-white" />
+                </div>
+              </div>
+            </div>
+          );
+        })}
       </div>
 
-      <div className="bg-white rounded-lg shadow-sm border overflow-hidden">
-        <table className="min-w-full divide-y divide-gray-200">
-          <thead className="bg-gray-50">
-            <tr>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Course</th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Date</th>
-              <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Status</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-gray-200">
-            {loading ? (
-              <tr><td colSpan={3} className="px-6 py-4 text-center">Loading...</td></tr>
-            ) : records.length === 0 ? (
-              <tr><td colSpan={3} className="px-6 py-8 text-center text-gray-500">No attendance records yet</td></tr>
-            ) : (
-              records.map((record: any, i: number) => (
-                <tr key={i}>
-                  <td className="px-6 py-4 text-sm font-medium text-gray-900">
-                    <div className="flex items-center gap-2">
-                      <BookOpen className="h-4 w-4 text-blue-600" />
-                      {record.courseName} ({record.courseCode})
-                    </div>
-                  </td>
-                  <td className="px-6 py-4 text-sm text-gray-500">{new Date(record.date).toLocaleDateString()}</td>
-                  <td className="px-6 py-4">
-                    <div className="flex items-center gap-2">
-                      {getStatusIcon(record.status)}
-                      <span className={`px-2 py-1 text-xs rounded-full ${
-                        record.status === 'Present' ? 'bg-green-100 text-green-800' :
-                        record.status === 'Absent' ? 'bg-red-100 text-red-800' :
-                        record.status === 'Late' ? 'bg-yellow-100 text-yellow-800' :
-                        'bg-gray-100 text-gray-800'
-                      }`}>
-                        {record.status}
-                      </span>
-                    </div>
-                  </td>
-                </tr>
-              ))
-            )}
-          </tbody>
-        </table>
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="lg:col-span-2 card overflow-hidden">
+          <div className="px-6 py-4 border-b border-gray-100">
+            <h3 className="font-bold text-navy-900">My Attendance</h3>
+          </div>
+          <div className="p-6">
+            <p className="text-gray-400 text-center py-8">Attendance table goes here</p>
+          </div>
+        </div>
+
+        <div className="card p-6">
+          <h3 className="font-bold text-navy-900 mb-4">Today's Classes</h3>
+          <div className="space-y-3">
+            <div className="p-3 bg-gray-50 rounded-lg border-l-4 border-teal-500">
+              <p className="text-sm font-semibold text-gray-800">CS-301</p>
+              <p className="text-xs text-gray-500">10:00 AM - 11:30 AM</p>
+            </div>
+            <div className="p-3 bg-gray-50 rounded-lg border-l-4 border-blue-500">
+              <p className="text-sm font-semibold text-gray-800">MATH-201</p>
+              <p className="text-xs text-gray-500">01:00 PM - 02:30 PM</p>
+            </div>
+          </div>
+        </div>
       </div>
-    </div>
+    </Layout>
   );
-}
+};
+
+export default StudentDashboard;
