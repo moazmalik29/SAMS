@@ -1,0 +1,59 @@
+version: "3.8"
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: sams-db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: sams123
+      POSTGRES_DB: SAMS
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    networks:
+      - sams-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./backend/SAMS.Api
+      dockerfile: Dockerfile
+    container_name: sams-backend
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__DefaultConnection: "Host=postgres;Database=SAMS;Username=postgres;Password=sams123"
+      Jwt__Key: "this-is-a-super-secret-key-for-sams-32-chars!!"
+      Jwt__Issuer: "SAMS"
+      Jwt__Audience: "SAMS"
+    ports:
+      - "5000:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - sams-network
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: sams-frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+    networks:
+      - sams-network
+
+volumes:
+  postgres_data:
+
+networks:
+  sams-network:
+    driver: bridge
